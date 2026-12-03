@@ -99,7 +99,7 @@
     card.dataset.state = hasData ? (present ? "present" : "empty") : "unknown";
     $("presenceState").textContent = hasData ? (present ? "有人" : "无人") : "—";
     $("presenceSub").textContent = hasData
-      ? (present ? "雷达判定当前有人，自动控制会开灯。" : "雷达判定当前无人，按延时关灯。")
+      ? (present ? "雷达判定当前有人。" : "雷达判定当前无人。")
       : "等待雷达或文件回放数据。";
 
     const now = performance.now();
@@ -147,12 +147,10 @@
     let lightText = "";
     if (light.last_error) lightText = light.last_error;
     else if (light.last_result) lightText = `最近${light.last_result.action}：${light.last_result.msg}`;
-    else if (light.configured) lightText = "自动控制已就绪";
+    else if (light.configured) lightText = "灯控已就绪";
     else lightText = "请到设置页填写灯泡 IP";
     setLine("lightStatus", lightText, light.last_error ? "err" : light.configured ? "ok" : "");
 
-    const auto = $("autoToggle");
-    if (auto && document.activeElement !== auto) auto.checked = !!s.auto_enabled;
   }
 
   function renderData(s) {
@@ -339,21 +337,6 @@
       } catch (e) { toast(e.message, "err"); }
     }
 
-    $("autoToggle").addEventListener("change", async (e) => {
-      const enabled = e.target.checked;
-      try {
-        await request("/api/auto", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ enabled }),
-        });
-        toast(enabled ? "自动控制已开启" : "自动控制已关闭", "ok");
-        pollDashboard();
-      } catch (err) {
-        e.target.checked = !enabled;
-        toast(err.message, "err");
-      }
-    });
   }
 
   // ---------- settings ----------
