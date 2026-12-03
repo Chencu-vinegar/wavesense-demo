@@ -235,9 +235,9 @@ body[data-page="dashboard"] .presence-value { font-size: 52px; }
 body[data-page="dashboard"] .presence-sub { font-size: 12px; margin-top: 6px; }
 body[data-page="dashboard"] .presence-foot { padding-top: 10px; }
 body[data-page="dashboard"] .light-main { padding: 0 2px 10px; gap: 14px; }
-body[data-page="dashboard"] .lamp { width: 64px; height: 74px; }
-body[data-page="dashboard"] .lamp svg { width: 54px; height: 62px; }
-body[data-page="dashboard"] .lamp .glow { width: 74px; height: 74px; }
+body[data-page="dashboard"] .lamp { width: 86px; height: 100px; }
+body[data-page="dashboard"] .lamp svg { width: 78px; height: 90px; }
+body[data-page="dashboard"] .lamp .glow { width: 100px; height: 100px; }
 body[data-page="dashboard"] .light-value { font-size: 24px; }
 body[data-page="dashboard"] .light-actions { padding-top: 10px; }
 body[data-page="dashboard"] .metrics { margin: 10px 0; gap: 8px; }
@@ -256,4 +256,43 @@ body[data-page="dashboard"] .events { min-height: 0; }
   body[data-page="dashboard"] .presence-main { padding-bottom: 7px; }
   body[data-page="dashboard"] .metric .v { font-size: 16px; }
   body[data-page="dashboard"] .event { padding: 4px 0; }
+}
+
+
+/* ---------- bulb logo: off / on ---------- */
+.lamp .bulb-art { width: 100%; height: 100%; overflow: visible; display: block; }
+.lamp .state-off, .lamp .state-on {
+  transform-box: fill-box; transform-origin: center;
+  transition: opacity .32s ease, transform .32s ease;
+}
+.lamp .state-on { opacity: 0; transform: scale(.9); }
+.light-card[data-state="on"] .state-on { opacity: 1; transform: scale(1); }
+.light-card[data-state="on"] .state-off { opacity: 0; transform: scale(.9); }
+.off-glass { fill: #eef1f4; stroke: #b6c0ca; stroke-width: 2; }
+.off-shine { fill: #ffffff; opacity: .55; }
+.off-filament { fill: none; stroke: #9aa4b0; stroke-width: 3; stroke-linecap: round; }
+.off-base { fill: #c5ccd5; stroke: #aeb8c2; stroke-width: 1; }
+.on-glass { fill: url(#bulbOnFill); stroke: #eab031; stroke-width: 2; }
+.on-shine { fill: #ffffff; opacity: .5; }
+.on-filament { fill: none; stroke: #fff7d6; stroke-width: 3; stroke-linecap: round; filter: drop-shadow(0 0 4px #fbbf24); }
+.on-base { fill: #d3c4a5; stroke: #bfae8c; stroke-width: 1; }
+.on-halo { animation: haloPulse 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.rays { opacity: .88; animation: rayTurn 10s linear infinite; transform-box: fill-box; transform-origin: center; }
+.spark { fill: #fff8dc; animation: sparkle 2.4s ease-in-out infinite; }
+.spark:nth-of-type(2) { animation-delay: .7s; }
+.spark:nth-of-type(3) { animation-delay: 1.3s; }
+.lamp-tag {
+  position: absolute; bottom: -2px; left: 50%; transform: translateX(-50%);
+  font: 800 8px/1 ui-monospace, Consolas, monospace; letter-spacing: .08em;
+  color: #6b7280; background: #eef1f4; border: 1px solid #d5dbe2;
+  border-radius: 999px; padding: 3px 6px; transition: .25s ease;
+}
+.lamp-tag.on { color: #92400e; background: #fff3c4; border-color: #f0ce7d; box-shadow: 0 0 12px rgba(251,191,36,.35); }
+.lamp-tag.off { color: #6b7280; background: #eef1f4; border-color: #d5dbe2; }
+.lamp-tag.unknown { color: #9ca3af; background: #f6f4ee; border-color: #e5dfd3; }
+@keyframes haloPulse { 0%,100% { opacity: .55; transform: scale(.94); } 50% { opacity: .95; transform: scale(1.04); } }
+@keyframes rayTurn { from { transform: rotate(0deg); } to { transform: rotate(10deg); } }
+@keyframes sparkle { 0%,100% { opacity: .25; transform: scale(.75); } 50% { opacity: 1; transform: scale(1.3); } }
+@media (prefers-reduced-motion: reduce) {
+  .on-halo, .rays, .spark, .presence-card[data-state="present"] .orb .ring { animation: none; }
 }

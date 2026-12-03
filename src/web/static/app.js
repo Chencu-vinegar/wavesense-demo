@@ -109,10 +109,20 @@
       ? `最后变化 ${fmtSec((Date.now() - lastPresenceAt) / 1000)}`
       : "最后变化 —";
 
-    const on = light.on === true;
+    const inferredOn = light.on === true ? true
+      : light.on === false ? false
+      : (light.last_result && light.last_result.ok && light.last_result.action === "开灯") ? true
+      : (light.last_result && light.last_result.ok && light.last_result.action === "关灯") ? false
+      : null;
+    const on = inferredOn === true;
     const lightCard = $("lightCard");
     lightCard.dataset.state = on ? "on" : "off";
-    $("lightState").textContent = light.on === true ? "已开灯" : light.on === false ? "已关灯" : light.configured ? "已连接" : "状态未知";
+    const lampTag = $("lampTag");
+    if (lampTag) {
+      lampTag.textContent = inferredOn === true ? "ON" : inferredOn === false ? "OFF" : "?";
+      lampTag.className = "lamp-tag " + (inferredOn === true ? "on" : inferredOn === false ? "off" : "unknown");
+    }
+    $("lightState").textContent = inferredOn === true ? "已开灯" : inferredOn === false ? "已关灯" : light.configured ? "已连接" : "状态未知";
     $("lightBadge").textContent = !light.configured ? "未配置" : light.reachable === false ? "离线" : "在线";
     $("lightBadge").className = "badge " + (!light.configured ? "warn" : light.reachable === false ? "bad" : "ok");
     $("lightIp").textContent = light.configured
