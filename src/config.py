@@ -32,7 +32,10 @@ DEFAULTS = {
         "ip": "",                  # 灯泡局域网 IP，网页设置页填写后持久化到 web_data/wiz.json
         "port": 38899,             # WiZ UDP 端口
         "brightness": 200,         # 开灯亮度 0-255
-        "warm_white": 255,         # 暖白 0-255
+        "warm_white": 255,         # 暖白 0-255（旧字段，color_mode=temp/rgb 时不使用）
+        "color_mode": "temp",      # temp=色温 / rgb=彩色
+        "colortemp": 2700,         # 色温 K（2200-6500）
+        "rgb": [255, 214, 102],    # 彩色模式 RGB 0-255
         "signing_key": "",         # 新固件需要时填 UDP 签名密钥（一般留空）
     },
 }

@@ -48,6 +48,17 @@ class TestControllerDegrade(unittest.TestCase):
         self.assertIn("last_state", st)
         self.assertIn("last_result", st)
 
+    def test_color_settings(self):
+        ctl = WizLightController(brightness=128, color_mode="temp", colortemp=3000)
+        st = ctl.status_dict()
+        self.assertEqual(st["brightness"], 128)
+        self.assertEqual(st["color_mode"], "temp")
+        self.assertEqual(st["colortemp"], 3000)
+        ctl.set_color("rgb", 2700, [255, 0, 0])
+        st = ctl.status_dict()
+        self.assertEqual(st["color_mode"], "rgb")
+        self.assertEqual(st["rgb"], [255, 0, 0])
+
     def test_signing_key_normalized(self):
         ctl = WizLightController(signing_key="   ")
         self.assertIsNone(ctl.signing_key)

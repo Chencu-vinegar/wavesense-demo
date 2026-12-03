@@ -63,5 +63,8 @@ wiz:
   ip: ""                 # 如 192.168.0.101；留空则不控灯
   port: 38899            # WiZ UDP 端口，一般不用改
   brightness: 200        # 开灯亮度 0-255（200 ≈ 78%）
-  warm_white: 255        # 暖白 0-255
+  warm_white: 255        # 暖白 0-255（旧字段，color_mode=temp/rgb 时不使用）
+  color_mode: "temp"     # temp=色温 / rgb=彩色
+  colortemp: 2700        # 色温 K（2200-6500）
+  rgb: [255, 214, 102]   # 彩色模式 RGB 0-255
   signing_key: ""        # 新固件返回 -32602 时，从 WiZ App 导出家庭 JSON 取 udp_signing_key 填入

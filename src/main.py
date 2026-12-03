@@ -99,6 +99,9 @@ def run_web(args, cfg):
         warm_white=wiz_cfg.get("warm_white", 255),
         signing_key=wiz_cfg.get("signing_key", ""),
         port=wiz_cfg.get("port", 38899),
+        color_mode=wiz_cfg.get("color_mode", "temp"),
+        colortemp=wiz_cfg.get("colortemp", 2700),
+        rgb=wiz_cfg.get("rgb"),
     )
     wiz_enabled = bool(wiz_cfg.get("enabled", True))
     wiz = WizLightLink(

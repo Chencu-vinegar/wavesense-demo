@@ -59,6 +59,18 @@ class WizLightLink:
     def warm_white(self):
         return self.controller.warm_white
 
+    @property
+    def colortemp(self):
+        return self.controller.colortemp
+
+    @property
+    def rgb(self):
+        return self.controller.rgb
+
+    @property
+    def color_mode(self):
+        return self.controller.color_mode
+
     def is_configured(self):
         return self.controller.is_configured()
 
@@ -86,11 +98,30 @@ class WizLightLink:
     def set_signing_key(self, key):
         self.controller.set_signing_key(key)
 
+    def _refresh_style(self):
+        """亮度/颜色变化后，如果灯当前是开的，立即重发一次 setPilot。"""
+        with self._lock:
+            if self.controller.last_state is True:
+                self._desired = True
+                self._seq += 1
+                self._next_attempt = 0.0
+        self._wake.set()
+
     def set_brightness(self, value):
-        return self.controller.set_brightness(value)
+        result = self.controller.set_brightness(value)
+        self._refresh_style()
+        return result
 
     def set_warm_white(self, value):
-        return self.controller.set_warm_white(value)
+        result = self.controller.set_warm_white(value)
+        self._refresh_style()
+        return result
+
+    def set_color(self, color_mode=None, colortemp=None, rgb=None):
+        result = self.controller.set_color(color_mode=color_mode,
+                                          colortemp=colortemp, rgb=rgb)
+        self._refresh_style()
+        return result
 
     def set_enabled(self, enabled):
         enabled = bool(enabled)

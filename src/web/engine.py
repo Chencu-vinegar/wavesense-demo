@@ -63,6 +63,12 @@ class MonitorEngine:
                     self.wiz.set_brightness(saved["brightness"])
                 if saved.get("warm_white") is not None:
                     self.wiz.set_warm_white(saved["warm_white"])
+                if any(k in saved for k in ("color_mode", "colortemp", "rgb")):
+                    self.wiz.set_color(
+                        color_mode=saved.get("color_mode"),
+                        colortemp=saved.get("colortemp"),
+                        rgb=saved.get("rgb"),
+                    )
                 if saved.get("off_delay_sec") is not None:
                     self.wiz.set_off_delay(saved["off_delay_sec"])
                 if saved.get("enabled") is not None:
@@ -333,6 +339,12 @@ class MonitorEngine:
                 self.wiz.set_brightness(int(payload["brightness"]))
             if "warm_white" in payload:
                 self.wiz.set_warm_white(int(payload["warm_white"]))
+            if any(k in payload for k in ("color_mode", "colortemp", "rgb")):
+                self.wiz.set_color(
+                    color_mode=payload.get("color_mode"),
+                    colortemp=payload.get("colortemp"),
+                    rgb=payload.get("rgb"),
+                )
         except (TypeError, ValueError) as exc:
             return False, "灯控参数不合法：%s" % exc
         self._save_wiz()
@@ -357,6 +369,9 @@ class MonitorEngine:
                     "off_delay_sec": float(getattr(self.wiz, "off_delay_sec", 300)),
                     "brightness": int(getattr(self.wiz, "brightness", 200)),
                     "warm_white": int(getattr(self.wiz, "warm_white", 255)),
+                    "color_mode": getattr(self.wiz, "color_mode", "temp"),
+                    "colortemp": int(getattr(self.wiz, "colortemp", 2700)),
+                    "rgb": list(getattr(self.wiz, "rgb", None) or []),
                 }, f, ensure_ascii=False)
             os.replace(tmp, self.wiz_path)
         except OSError:

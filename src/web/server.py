@@ -136,6 +136,8 @@ class WebServer:
                     self._switch_live()
                 elif path == "/api/light/ip":
                     self._set_light_ip()
+                elif path == "/api/light":
+                    self._test_light()
                 elif path == "/api/light/test":
                     self._test_light()
                 elif path == "/api/light/config":

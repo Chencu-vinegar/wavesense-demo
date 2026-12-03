@@ -44,12 +44,16 @@ class WizLightController:
     """单台 WiZ 灯泡的同步控制封装。"""
 
     def __init__(self, ip=None, brightness=200, warm_white=255,
-                 signing_key=None, timeout=DEFAULT_TIMEOUT, port=38899):
+                 signing_key=None, timeout=DEFAULT_TIMEOUT, port=38899,
+                 color_mode="temp", colortemp=2700, rgb=None):
         self._lock = threading.Lock()
         self.ip = normalize_ip(ip)
         self.port = int(port or 38899)
         self.brightness = max(0, min(255, int(brightness if brightness is not None else 200)))
         self.warm_white = max(0, min(255, int(warm_white if warm_white is not None else 255)))
+        self.color_mode = color_mode if color_mode in ("temp", "rgb") else "temp"
+        self.colortemp = max(1000, min(10000, int(colortemp or 2700)))
+        self.rgb = self._normalize_rgb(rgb)
         self.signing_key = (signing_key or "").strip() or None
         self.timeout = max(1.0, float(timeout or DEFAULT_TIMEOUT))
         self.last_result = None   # {"ok", "action", "msg", "time"}
@@ -77,6 +81,25 @@ class WizLightController:
         self.warm_white = max(0, min(255, int(value)))
         return self.warm_white
 
+    @staticmethod
+    def _normalize_rgb(rgb):
+        if rgb is None:
+            return None
+        try:
+            r, g, b = [max(0, min(255, int(x))) for x in list(rgb)[:3]]
+            return (r, g, b)
+        except (TypeError, ValueError):
+            return None
+
+    def set_color(self, color_mode=None, colortemp=None, rgb=None):
+        if color_mode in ("temp", "rgb"):
+            self.color_mode = color_mode
+        if colortemp is not None:
+            self.colortemp = max(1000, min(10000, int(colortemp)))
+        if rgb is not None:
+            self.rgb = self._normalize_rgb(rgb)
+        return self.color_mode, self.colortemp, self.rgb
+
     # ---------- 内部异步 ----------
     def _make_bulb(self):
         if self.signing_key:
@@ -93,8 +116,14 @@ class WizLightController:
         bulb = self._make_bulb()
         try:
             if on:
-                builder = PilotBuilder(brightness=self.brightness,
-                                       warm_white=self.warm_white)
+                if self.color_mode == "rgb" and self.rgb is not None:
+                    builder = PilotBuilder(brightness=self.brightness, rgb=self.rgb)
+                elif self.colortemp:
+                    builder = PilotBuilder(brightness=self.brightness,
+                                           colortemp=self.colortemp)
+                else:
+                    builder = PilotBuilder(brightness=self.brightness,
+                                           warm_white=self.warm_white)
                 await asyncio.wait_for(bulb.turn_on(builder), self.timeout)
             else:
                 await asyncio.wait_for(bulb.turn_off(), self.timeout)
@@ -195,4 +224,7 @@ class WizLightController:
             "last_result": self.last_result,
             "brightness": self.brightness,
             "warm_white": self.warm_white,
+            "color_mode": self.color_mode,
+            "colortemp": self.colortemp,
+            "rgb": list(self.rgb) if self.rgb else None,
         }

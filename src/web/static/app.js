@@ -74,6 +74,21 @@
     return s.source_name ? `${modeText(s)} · ${s.source_name}` : modeText(s);
   }
 
+  function rgbToHex(rgb) {
+    return "#" + rgb.slice(0, 3).map(v => Number(v).toString(16).padStart(2, "0")).join("");
+  }
+
+  function hexToRgb(hex) {
+    const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex || "");
+    return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : [255, 214, 102];
+  }
+
+  function updateColorFields() {
+    const mode = $("lightColorMode") ? $("lightColorMode").value : "temp";
+    if ($("lightTempField")) $("lightTempField").style.display = mode === "temp" ? "" : "none";
+    if ($("lightRgbField")) $("lightRgbField").style.display = mode === "rgb" ? "" : "none";
+  }
+
   // ---------- dashboard ----------
   function renderDashboard(s) {
     const latest = s.latest || {};
@@ -125,8 +140,12 @@
     $("lightState").textContent = inferredOn === true ? "已开灯" : inferredOn === false ? "已关灯" : light.configured ? "已连接" : "状态未知";
     $("lightBadge").textContent = !light.configured ? "未配置" : light.reachable === false ? "离线" : "在线";
     $("lightBadge").className = "badge " + (!light.configured ? "warn" : light.reachable === false ? "bad" : "ok");
+    const brightnessPct = light.brightness !== null && light.brightness !== undefined
+      ? Math.round(light.brightness * 100 / 255) : null;
+    const colorText = light.color_mode === "rgb"
+      ? "彩色" : (light.colortemp ? `${light.colortemp}K` : "");
     $("lightIp").textContent = light.configured
-      ? `${light.ip || ""}:${light.port || 38899}${light.brightness ? ` · ${light.brightness}%` : ""}`
+      ? `${light.ip || ""}:${light.port || 38899}${brightnessPct !== null ? ` · ${brightnessPct}%` : ""}${colorText ? ` · ${colorText}` : ""}`
       : "尚未配置灯泡 IP";
 
     let lightText = "";
@@ -340,6 +359,19 @@
     if (document.activeElement !== delay && light.off_delay_sec !== undefined) {
       delay.value = light.off_delay_sec;
     }
+    const pct = light.brightness !== null && light.brightness !== undefined
+      ? Math.round(light.brightness * 100 / 255) : 78;
+    const bright = $("lightBrightness");
+    if (document.activeElement !== bright) bright.value = pct;
+    $("lightBrightnessVal").textContent = pct + "%";
+    $("lightColorMode").value = light.color_mode || "temp";
+    const temp = light.colortemp || 2700;
+    $("lightColorTemp").value = temp;
+    $("lightColorTempVal").textContent = temp + "K";
+    if (Array.isArray(light.rgb) && light.rgb.length >= 3) {
+      $("lightRgb").value = rgbToHex(light.rgb);
+    }
+    updateColorFields();
 
     $("detActive").textContent = fmtEnergy(det.active_threshold);
     $("detFar").textContent = det.far_gate_ratio !== undefined ? `${(det.far_gate_ratio * 100).toFixed(1)}%` : "—";
@@ -474,6 +506,38 @@
         toast("灯泡 IP 已保存", "ok");
       } catch (e) {
         setLine("lightStatus", "保存失败：" + e.message, "err");
+        toast(e.message, "err");
+      }
+    });
+
+    $("lightBrightness").addEventListener("input", () => {
+      $("lightBrightnessVal").textContent = $("lightBrightness").value + "%";
+    });
+    $("lightColorTemp").addEventListener("input", () => {
+      $("lightColorTempVal").textContent = $("lightColorTemp").value + "K";
+    });
+    $("lightColorMode").addEventListener("change", updateColorFields);
+
+    $("lightStyleSaveBtn").addEventListener("click", async () => {
+      const pct = Math.max(10, Math.min(100, Number($("lightBrightness").value || 100)));
+      const brightness = Math.round(pct * 255 / 100);
+      const mode = $("lightColorMode").value;
+      const payload = {
+        brightness: brightness,
+        color_mode: mode,
+        colortemp: Number($("lightColorTemp").value || 2700),
+        rgb: hexToRgb($("lightRgb").value),
+      };
+      try {
+        await request("/api/light/config", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        toast("亮度/颜色已应用", "ok");
+        setLine("lightAutoStatus", "亮度/颜色已应用", "ok");
+        applySettingsState(await request("/api/state", { headers: {} }));
+      } catch (e) {
         toast(e.message, "err");
       }
     });
