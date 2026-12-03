@@ -17,6 +17,7 @@
 import csv
 import io
 import json
+import mimetypes
 import os
 import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -85,7 +86,15 @@ class WebServer:
             def do_GET(self):
                 path = urlparse(self.path).path
                 if path in ("/", "/index.html"):
-                    self._serve_index()
+                    self._serve_page("index.html")
+                elif path in ("/settings", "/settings.html"):
+                    self._serve_page("settings.html")
+                elif path.startswith("/static/"):
+                    self._serve_static(path[len("/static/"):])
+                elif path == "/favicon.ico":
+                    self.send_response(204)
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
                 elif path == "/api/health":
                     self._send_json({"ok": True, "wiz_link": True, "cors": True})
                 elif path == "/api/state":
@@ -251,14 +260,34 @@ class WebServer:
                         return filename, content
                 return None
 
-            def _serve_index(self):
-                index = os.path.join(static_dir, "index.html")
+            def _serve_page(self, filename):
+                path = os.path.join(static_dir, filename)
                 try:
-                    with open(index, "rb") as f:
+                    with open(path, "rb") as f:
                         body = f.read()
                     self._send(body, "text/html; charset=utf-8")
                 except OSError:
                     self._send("前端页面缺失", "text/plain; charset=utf-8", 500)
+
+            def _serve_static(self, rel):
+                # 静态资源只允许 static 目录内的普通文件
+                rel = rel.replace("\\", "/")
+                if ".." in rel.split("/"):
+                    self._send("非法路径", "text/plain; charset=utf-8", 403)
+                    return
+                path = os.path.join(static_dir, rel)
+                if not os.path.isfile(path):
+                    self._send("文件不存在", "text/plain; charset=utf-8", 404)
+                    return
+                ctype = mimetypes.guess_type(path)[0] or "application/octet-stream"
+                if ctype.startswith("text/") or ctype in ("application/javascript", "application/json"):
+                    ctype += "; charset=utf-8"
+                try:
+                    with open(path, "rb") as f:
+                        body = f.read()
+                    self._send(body, ctype)
+                except OSError:
+                    self._send("文件读取失败", "text/plain; charset=utf-8", 500)
 
             def _serve_csv(self):
                 events = engine.get_events()

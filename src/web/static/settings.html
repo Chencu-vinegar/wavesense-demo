@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WaveSense · 设置</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body data-page="settings">
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">W</div>
+        <div>
+          <div class="brand-name">WaveSense</div>
+          <div class="brand-sub">mmWave presence · WiZ</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="/">主页</a>
+        <a href="/settings" class="active">设置</a>
+      </nav>
+      <div class="meta"><span id="dot" class="dot"></span><span id="runInfo">连接中…</span></div>
+    </header>
+
+    <div class="page-head">
+      <div>
+        <h1>设置</h1>
+        <p class="lede">雷达串口、灯泡、判定参数和文件回放都在这里。主页只保留当前状态。</p>
+      </div>
+      <a class="btn" href="/">返回主页</a>
+    </div>
+
+    <main class="settings-grid">
+      <article class="card settings-card">
+        <h2>雷达数据源</h2>
+        <p class="sub">实时串口或本地文件回放，二选一；切换后主页会自动刷新。</p>
+
+        <h3>实时串口</h3>
+        <div class="row">
+          <select id="portSelect" class="grow"></select>
+          <button class="btn" type="button" id="refreshPorts">刷新</button>
+          <button class="btn primary" type="button" id="connectBtn">连接</button>
+        </div>
+        <div class="status-line" id="liveStatus">正在读取串口…</div>
+
+        <hr class="divider">
+
+        <h3>文件回放</h3>
+        <div class="row">
+          <input type="file" id="fileInput" accept=".gz,.dat" style="display:none">
+          <button class="btn" type="button" id="chooseFile">选择文件</button>
+          <span class="dim" id="fileName" style="font-size:12px">未选择</span>
+          <button class="btn primary" type="button" id="uploadBtn" disabled>上传并分析</button>
+        </div>
+        <div class="status-line" id="uploadStatus">支持授权软件导出的 .gz 或串口录制的 .dat。</div>
+
+        <div id="analysisCard" style="display:none;margin-top:12px">
+          <div class="analysis-grid" id="analysisGrid"></div>
+          <div class="level-bars">
+            <div class="level-row"><span>不动</span><span class="level-track"><span class="level-fill lv0" id="bar0"></span></span><span class="level-val" id="pct0">0%</span></div>
+            <div class="level-row"><span>小动</span><span class="level-track"><span class="level-fill lv1" id="bar1"></span></span><span class="level-val" id="pct1">0%</span></div>
+            <div class="level-row"><span>大动</span><span class="level-track"><span class="level-fill lv2" id="bar2"></span></span><span class="level-val" id="pct2">0%</span></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card settings-card">
+        <h2>WiZ 灯泡</h2>
+        <p class="sub">灯泡和电脑要在同一个 2.4GHz WiFi；建议在路由器绑定固定 IP。</p>
+
+        <div class="form-grid">
+          <div class="field full">
+            <label for="lightIp">灯泡 IP</label>
+            <div class="row">
+              <input class="grow" id="lightIp" type="text" placeholder="例如 192.168.0.103" autocomplete="off">
+              <button class="btn primary" type="button" id="lightSaveBtn">保存 IP</button>
+            </div>
+            <span class="hint">保存后写入 web_data/wiz.json，下次启动自动载入。</span>
+          </div>
+          <div class="field">
+            <label class="check"><input type="checkbox" id="lightEnabled"> 自动控灯</label>
+            <span class="hint">关闭后只响应主页的手动开/关。</span>
+          </div>
+          <div class="field">
+            <label for="lightOffDelay">无人后关灯延时（秒）</label>
+            <input id="lightOffDelay" type="number" min="0" max="3600" step="1">
+            <span class="hint">0 = 立即关；演示建议 2–10 秒。</span>
+          </div>
+          <div class="field full">
+            <div class="row">
+              <button class="btn primary" type="button" id="lightCfgSaveBtn">保存灯控设置</button>
+              <button class="btn" type="button" id="lightOnBtn">测试开灯</button>
+              <button class="btn" type="button" id="lightOffBtn">测试关灯</button>
+              <button class="btn" type="button" id="lightProbeBtn">读取状态</button>
+            </div>
+          </div>
+        </div>
+        <div class="status-line" id="lightStatus">读取灯控状态…</div>
+        <div class="status-line" id="lightAutoStatus"></div>
+      </article>
+
+      <article class="card settings-card">
+        <h2>判定与基线</h2>
+        <p class="sub">这些是当前生效的判定参数；换位置或换房间后，先学习空房基线，再按实测调整。</p>
+        <div class="kv">
+          <span>距离门阈值</span><b id="detActive">—</b>
+          <span>远门比例</span><b id="detFar">—</b>
+          <span>动作区门限</span><b id="detMotion">—</b>
+          <span>进入去抖</span><b id="detEnter">—</b>
+          <span>离开帧数</span><b id="detLeave">—</b>
+          <span>空房基线</span><b id="baselineStatus">未学习</b>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn" type="button" id="learnBaselineBtn">学习空房基线</button>
+        </div>
+        <div class="note" style="margin-top:10px">
+          参数修改在 <code>config/config.yaml</code> 的 <code>detector</code> 段，保存后重启程序生效。
+          空房学习期间请保持房间无人。
+        </div>
+      </article>
+
+      <article class="card settings-card">
+        <h2>事件记录</h2>
+        <p class="sub">进入/离开和动作变化记录，保存在 <code>web_data/events.json</code>。</p>
+        <div class="kv">
+          <span>事件数量</span><b id="eventCount">0</b>
+          <span>当前模式</span><b id="eventMode">—</b>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn" type="button" id="exportBtn">导出 CSV</button>
+          <button class="btn danger" type="button" id="clearBtn">清空记录</button>
+        </div>
+        <div class="status-line" id="eventStatus"></div>
+      </article>
+    </main>
+
+    <footer class="footer">
+      <span>WaveSense Demo · 本地运行</span>
+      <span id="serverTime">—</span>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

@@ -260,6 +260,19 @@ class MonitorEngine:
         }
 
     # ---------- 给 HTTP 的读取接口 ----------
+    def detector_status(self):
+        """当前生效的判定参数，供设置页只读展示。"""
+        d = self.cfg.get("detector", {}) or {}
+        return {
+            "active_threshold": float(d.get("active_threshold", 0)),
+            "far_gate_ratio": float(d.get("far_gate_ratio", 0)),
+            "motion_gate": float(d.get("motion_gate", 0)),
+            "enter_frames": int(d.get("enter_frames", 0)),
+            "leave_gap_frames": int(d.get("leave_gap_frames", 0)),
+            "baseline_ready": self.detector.baseline_range is not None,
+            "baseline_range": self.detector.baseline_range,
+        }
+
     def snapshot(self):
         with self._lock:
             uptime = time.time() - self.started_at
@@ -274,6 +287,7 @@ class MonitorEngine:
                 "event_count": len(self.events),
                 "analysis": self.analysis,
                 "light": self.light_status(),
+                "detector": self.detector_status(),
             }
 
     def get_events(self):
