@@ -74,6 +74,10 @@ class Detector:
         # 近门电器（饮水机/风扇等）的尖峰只在近门，远门比例 <0.05；
         # 人呼吸的尖峰通过多径传播到所有门，远门比例通常 >=0.1（纯数据集标定）。
         self.far_gate_ratio = float(d.get("far_gate_ratio", 0.05))
+        # Demo 现场新增：动作区门限。空房无空调数据的动作区最高约 4.6e7，
+        # 人坐在桌前约 4.5e7-5.8e7；用动作区同时约束“进入”和“保持”，
+        # 避免空房距离门毛刺反复重置离开计时。0 = 关闭该约束（旧行为）。
+        self.motion_gate = float(d.get("motion_gate", 0.0))
 
         # 走动保持：来回走动时转身会进入角度盲区，当下动作门短暂回落。
         # 用较长记忆窗口统计"强动作帧数"，走动的强动作成簇出现，
@@ -197,9 +201,13 @@ class Detector:
         rel_ok = True
         if self.baseline_range is not None:
             rel_ok = short_range > self.baseline_range * self.baseline_ratio
+        motion_ok = True
+        if self.motion_gate > 0:
+            motion_ok = short_motion >= self.motion_gate
         active = (short_range > self.active_threshold
                   and rel_ok
-                  and far_ratio >= self.far_gate_ratio)
+                  and far_ratio >= self.far_gate_ratio
+                  and motion_ok)
 
         if not self.presence:
             # 进入：人进门/坐下，距离门短窗连续超阈值
@@ -212,8 +220,14 @@ class Detector:
             else:
                 self.enter_cnt = 0
         else:
-            # 保持：活动尖峰重置计数；连续无尖峰超过 leave_gap 才离开
-            if active:
+            # 保持：动作区达到 motion_gate 才重置离开计时。
+            # 空房距离门毛刺即使超过 active_threshold，只要动作区不达标，
+            # 也会继续累计 gap；连续 leave_gap 帧后判无人。
+            if self.motion_gate > 0:
+                keep_active = short_motion >= self.motion_gate
+            else:
+                keep_active = active
+            if keep_active:
                 self.gap = 0
             else:
                 self.gap += 1

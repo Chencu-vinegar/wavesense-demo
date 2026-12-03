@@ -77,6 +77,27 @@ class TestDetector(unittest.TestCase):
         self.assertTrue(d.presence)
         self.assertEqual(d.motion_level, 1)
 
+    def test_motion_gate_blocks_empty_range_spikes(self):
+        import copy
+        cfg = copy.deepcopy(CFG)
+        cfg["detector"]["motion_gate"] = 4.5e7
+        det = Detector(cfg)
+        # 距离门很高、但动作区只有 5e6：不能进入
+        d = feed(det, 50, 12000, 500)
+        self.assertFalse(d.presence)
+
+    def test_motion_gate_keeps_then_leaves(self):
+        import copy
+        cfg = copy.deepcopy(CFG)
+        cfg["detector"]["motion_gate"] = 4.5e7
+        det = Detector(cfg)
+        # 动作区 9.8e8：进入并保持
+        d = feed(det, 50, 12000, 7000)
+        self.assertTrue(d.presence)
+        # 距离门仍高，但动作区低于门限；超过 leave_gap(100) 后应离开
+        d = feed(det, 150, 12000, 500)
+        self.assertFalse(d.presence)
+
     def test_sparse_peak_keeps_presence(self):
         det = Detector(CFG)
         feed(det, 40, 12000, 12000)

@@ -2,7 +2,7 @@
 
 毫米波雷达人体存在检测 + WiZ 灯泡局域网直连的 **Demo 项目**。
 
-> 版本：**V1.1**（2026-12-03）  
+> 版本：**V1.2**（2026-12-03）  
 > 定位：课程/演示 Demo，不是生产系统。  
 > 硬件：矽典微 DEV202H（ICL1122）雷达 + 飞利浦 WiZ 灯泡（同一 2.4GHz WiFi）。
 
@@ -11,6 +11,7 @@
 - 毫米波雷达串口实时读取，规则判定“有人 / 无人”；
 - 实时串口自动识别 **ICLH 52B** 与 **裸 MCU 40B** 两种格式；
 - 有人立即开灯，无人延时关灯；人回来可取消关灯；
+- 进入/保持同时看动作区门限，空房距离门毛刺不会一直把状态锁在“有人”；
 - WiZ 灯泡 **pywizlight UDP 直连**，不经过云 / Home Assistant；
 - 本地 Web 仪表盘 + 设置页：灯泡 IP、自动控灯、关灯延时、串口、状态；
 - 支持 `.dat` / `.gz` 文件回放和整段分析；
@@ -32,7 +33,7 @@ wavesense-demo/
 ├─ config/config.yaml         # 判定阈值、WiZ、MQTT 配置
 ├─ deploy/                    # 可选：Mosquitto / Home Assistant 旧路线
 ├─ docs/                      # WiZ 模块说明、回放 0 帧修复记录
-├─ tests/                     # unittest（29 项）
+├─ tests/                     # unittest（31 项）
 ├─ tools/                     # 标定 / 诊断 / 回归脚本
 ├─ requirements.txt
 ├─ CHANGELOG.md
@@ -96,9 +97,10 @@ python -m src.main --source serial --port COM5 --baud 921600 --web
 python -B -m unittest discover -s tests -v
 ```
 
-当前 **29 项**全部通过，覆盖：
+当前 **31 项**全部通过，覆盖：
 
 - 判定器 / 基线；
+- 动作区门限：空房距离门毛刺不进入，动作区低于门限后按 `leave_gap` 离开；
 - WiZ IP 校验、离线降级、开关与亮度；
 - presence → 开灯 / 延时关灯 / 取消 / 重试；
 - ICLH 回放解析、分包与大数据性能；
@@ -125,6 +127,7 @@ python -B -m unittest discover -s tests -v
 
 ## 版本
 
+- **V1.2**（2026-12-03）：新增 `motion_gate` 动作区门限，空房数据误报从 99.9%/17.8% 降到 0%；31 项测试。
 - **V1.1**（2026-12-03）：实时串口支持裸 MCU 40B 帧；修复实时模式 0 帧；29 项测试。
 - **V1**（2026-12-03）：首个 Demo 版本，包含雷达判定、WiZ 直连灯控、Web 设置页、回放解析性能修复。
 
