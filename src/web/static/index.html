@@ -29,7 +29,10 @@
       <article class="card presence-card" id="presenceCard" data-state="unknown">
         <div class="card-head">
           <span class="label">房间状态</span>
-          <span class="badge" id="modeBadge">等待数据</span>
+          <div class="head-actions">
+            <span class="badge" id="modeBadge">等待数据</span>
+            <button class="btn start-btn" type="button" id="startBtn">启动实时</button>
+          </div>
         </div>
         <div class="presence-main">
           <div class="orb" aria-hidden="true">
@@ -41,6 +44,12 @@
             <div class="presence-value" id="presenceState">—</div>
             <div class="presence-sub" id="presenceSub">正在等待第一帧雷达数据…</div>
           </div>
+        </div>
+        <div class="live-line">
+          <span class="live-dot" id="liveDot"></span>
+          <span id="liveText">未启动</span>
+          <span class="live-chip" id="liveMotion">动作 —</span>
+          <span class="live-chip" id="liveFps">— fps</span>
         </div>
       </article>
 

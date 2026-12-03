@@ -337,3 +337,19 @@ body[data-page="dashboard"] .home-hero .lamp { width: 124px; height: 142px; }
 body[data-page="dashboard"] .home-hero .lamp svg { width: 112px; height: 128px; }
 body[data-page="dashboard"] .home-hero .lamp .glow { width: 144px; height: 144px; }
 body[data-page="dashboard"] .home-hero .card { padding: 26px; }
+
+
+/* ---------- home live controls ---------- */
+.head-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.start-btn { padding: 6px 11px; font-size: 11.5px; border-radius: 8px; }
+.start-btn.live { color: #166534; background: var(--green-soft); border-color: #b9e3c7; }
+.live-line {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding-top: 14px; margin-top: auto; border-top: 1px solid var(--line);
+  color: var(--muted); font-size: 12px;
+}
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: #b9b3a6; flex: 0 0 auto; }
+.live-dot.on { background: var(--green); box-shadow: 0 0 0 4px rgba(22,163,74,.13); animation: livePulse 1.8s ease-out infinite; }
+.live-dot.warn { background: var(--amber); box-shadow: 0 0 0 4px rgba(217,119,6,.12); }
+.live-chip { color: #5b6472; background: #f6f3ec; border: 1px solid var(--line); border-radius: 999px; padding: 3px 8px; font-size: 10.5px; white-space: nowrap; }
+@keyframes livePulse { 0%,100% { box-shadow: 0 0 0 3px rgba(22,163,74,.13); } 50% { box-shadow: 0 0 0 6px rgba(22,163,74,.04); } }

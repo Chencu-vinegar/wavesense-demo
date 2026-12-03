@@ -9,6 +9,9 @@
 
   let toastTimer = null;
   let lastEventCount = -1;
+  let lastFrameCount = null;
+  let lastFrameAt = 0;
+  let lastFps = 0;
 
   // ---------- common ----------
   function toast(text, kind = "") {
@@ -98,6 +101,27 @@
     $("presenceSub").textContent = hasData
       ? (present ? "雷达判定当前有人，自动控制会开灯。" : "雷达判定当前无人，按延时关灯。")
       : "等待雷达或文件回放数据。";
+
+    const now = performance.now();
+    if (lastFrameCount !== null && now > lastFrameAt) {
+      const delta = (s.frame_count || 0) - lastFrameCount;
+      lastFps = delta >= 0 ? delta / ((now - lastFrameAt) / 1000) : 0;
+    }
+    lastFrameCount = s.frame_count || 0;
+    lastFrameAt = now;
+    const isLive = s.mode === "live";
+    $("liveDot").className = "live-dot " + (isLive ? "on" : s.mode === "replay" ? "warn" : "");
+    $("liveText").textContent = isLive ? "实时监测中" : s.mode === "replay" ? "回放中" : "未启动";
+    $("liveMotion").textContent = hasData ? `动作 ${latest.motion_label || "—"}` : "动作 —";
+    $("liveFps").textContent = isLive ? `${Math.round(lastFps)} fps` : "— fps";
+
+    const startBtn = $("startBtn");
+    if (startBtn && !startBtn.dataset.busy) {
+      startBtn.textContent = isLive ? "实时中" : "启动实时";
+      startBtn.title = isLive ? "点击重新连接" : "启动实时串口";
+      startBtn.classList.toggle("live", isLive);
+      startBtn.classList.toggle("primary", !isLive);
+    }
 
     const inferredOn = light.on === true ? true
       : light.on === false ? false
@@ -274,6 +298,28 @@
   }
 
   function bindDashboard() {
+    $("startBtn").addEventListener("click", async () => {
+      const btn = $("startBtn");
+      if (btn.dataset.busy) return;
+      btn.dataset.busy = "1";
+      btn.disabled = true;
+      btn.textContent = "启动中…";
+      try {
+        await request("/api/mode/live", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({}),
+        }, 15000);
+        toast("已进入实时监测", "ok");
+        await pollDashboard();
+      } catch (e) {
+        toast(e.message || "启动失败", "err");
+      } finally {
+        delete btn.dataset.busy;
+        btn.disabled = false;
+      }
+    });
+
     $("lightOn").addEventListener("click", () => lightAction("on", "已发送开灯"));
     $("lightOff").addEventListener("click", () => lightAction("off", "已发送关灯"));
 
