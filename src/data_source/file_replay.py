@@ -7,7 +7,7 @@
 import gzip
 
 from .base import DataSource
-from .stream_parser import StreamParser
+from .stream_parser import McuStreamParser, StreamParser
 
 
 class FileReplaySource(DataSource):
@@ -28,6 +28,11 @@ class FileReplaySource(DataSource):
         else:
             with open(self.path, "rb") as f:
                 raw = f.read()
-        parser = StreamParser()
+        if b"ICLH" in raw:
+            parser = StreamParser()
+        elif McuStreamParser._looks_like_mcu(raw):
+            parser = McuStreamParser()
+        else:
+            parser = StreamParser()
         for frame in parser.feed(raw):
             yield frame

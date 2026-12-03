@@ -6,7 +6,7 @@
 import time
 
 from .base import DataSource
-from .stream_parser import StreamParser
+from .stream_parser import McuStreamParser, StreamParser
 
 try:
     import serial
@@ -40,7 +40,7 @@ class SerialSource(DataSource):
         if serial is None:
             raise RuntimeError("未安装 pyserial，请先运行：pip install pyserial")
 
-        parser = StreamParser()
+        parser = None
         empty_streak = 0
         with serial.Serial(self.port, self.baud, timeout=0.1) as ser:
             ser.reset_input_buffer()
@@ -49,6 +49,18 @@ class SerialSource(DataSource):
                 data = ser.read(self.read_size)
                 if data:
                     empty_streak = 0
+                    if parser is None:
+                        # 两种真实输出格式：
+                        #   ICLH 52B（授权软件/回放） 或 裸 MCU 40B（USB 串口直出）
+                        if b"ICLH" in data:
+                            parser = StreamParser()
+                            print("[串口] 识别到 ICLH 52B 格式")
+                        elif McuStreamParser._looks_like_mcu(data):
+                            parser = McuStreamParser()
+                            print("[串口] 识别到 MCU 40B 格式")
+                        else:
+                            # 先当作 ICLH 缓冲，等下一块出现帧头
+                            parser = StreamParser()
                     for frame in parser.feed(data):
                         yield frame
                 else:

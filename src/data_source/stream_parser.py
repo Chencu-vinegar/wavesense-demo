@@ -83,3 +83,84 @@ class StreamParser:
         # 只裁剪一次；剩余数据通常不足一帧，规模很小
         self.buf = buf[pos:]
         return frames
+
+
+class McuStreamParser:
+    """解析 USB 串口直出的 40 字节 MCU 帧（没有 ICLH 外壳）。
+
+    帧格式（与雷达直出串口一致）：
+        AA | sub1 | sub2 | 09 | 36B（18 个 int16，小端） | 4B（末字节 0x55）
+
+    sub1 bit7 = RX 通道（0/1）；counter = ((sub1 & 0x03) << 8) | sub2。
+    同 counter 的 RX0/RX1 配成一个 chirp：
+
+        ch0 = RX0 的 18 个 int16
+        ch1 = RX1 的 18 个 int16
+
+    这 18 个槽的布局和 ICLH 52B 数据帧完全一致：
+        0-5  距离门（range_energy）
+        6-15 动作区（motion_energy）
+        16-17 参考/常量
+
+    注意：这里必须按 **小端 int16** 解析，不能按大端 8 个复数 IQ 解析；
+    后者会把量级缩小约 10^6，导致 Detector 永远达不到阈值。
+    """
+
+    SIZE = 40
+
+    def __init__(self):
+        self.buf = bytearray()
+        self.pending = {}
+        self.index = 0
+
+    @staticmethod
+    def _looks_like_mcu(data: bytes) -> bool:
+        for i in range(0, max(0, len(data) - McuStreamParser.SIZE + 1)):
+            if (data[i] == 0xAA and data[i + 3] == 0x09
+                    and data[i + 39] == 0x55):
+                return True
+        return False
+
+    def feed(self, data):
+        self.buf.extend(data)
+        buf = self.buf
+        pos = 0
+        frames = []
+
+        while True:
+            i = buf.find(b"\xaa", pos)
+            if i < 0:
+                pos = max(pos, len(buf) - 1)
+                break
+            pos = i
+            if len(buf) - pos < self.SIZE:
+                break
+            if buf[pos + 3] != 0x09 or buf[pos + 39] != 0x55:
+                pos += 1
+                continue
+
+            frame = bytes(buf[pos:pos + self.SIZE])
+            pos += self.SIZE
+
+            sub1 = frame[1]
+            sub2 = frame[2]
+            ch = (sub1 >> 7) & 1
+            counter = ((sub1 & 0x03) << 8) | sub2
+            # 18 个小端 int16；第 18 个可能包含帧尾附近常量，Detector 只用到 0-15
+            vals = np.array(struct.unpack("<18h", frame[4:40]), dtype=np.float64)
+
+            pending = self.pending.setdefault(counter, {})
+            pending[ch] = vals
+            if 0 in pending and 1 in pending:
+                ch0 = pending[0]
+                ch1 = pending[1]
+                del self.pending[counter]
+                frames.append(Frame(index=self.index, counter=counter,
+                                    ch0=ch0, ch1=ch1))
+                self.index += 1
+                if len(self.pending) > 128:
+                    self.pending.clear()
+
+        self.buf = buf[pos:]
+        return frames
+

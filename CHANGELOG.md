@@ -1,5 +1,23 @@
 # Changelog
 
+## V1.1 — 2026-12-03
+
+### 实时串口
+- 新增 `McuStreamParser`：解析 USB 串口直出的 40B 裸 MCU 帧
+  （`AA | sub1 | sub2 | 09 | 18×int16 小端 | 0x55`）；
+- 修复实时模式一直 0 帧：`SerialSource` 首次收数自动识别 ICLH 52B / MCU 40B；
+- 修复把 36B 误按大端复数 I/Q 解析导致能量量级缩小的问题；
+- `FileReplaySource` 也支持裸 MCU `.dat` 回放；
+- 实时 COM5 实测 1.5 秒 921 帧、12 秒 6040 帧。
+
+### 配置
+- Demo 现场阈值调整：`active_threshold: 3.5e8`、`far_gate_ratio: 0.02`、
+  `small_move_threshold: 3.0e7`、`large_move_threshold: 1.5e8`；
+- 当前桌面前实测 presence=True，灯泡正常开灯。
+
+### 测试
+- 新增 3 项 MCU 解析测试，总计 **29 项**全部通过。
+
 ## V1 — 2026-12-03
 
 首个 Demo 版本。

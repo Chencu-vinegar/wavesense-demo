@@ -2,13 +2,14 @@
 
 毫米波雷达人体存在检测 + WiZ 灯泡局域网直连的 **Demo 项目**。
 
-> 版本：**V1**（2026-12-03）  
+> 版本：**V1.1**（2026-12-03）  
 > 定位：课程/演示 Demo，不是生产系统。  
 > 硬件：矽典微 DEV202H（ICL1122）雷达 + 飞利浦 WiZ 灯泡（同一 2.4GHz WiFi）。
 
 ## 功能
 
 - 毫米波雷达串口实时读取，规则判定“有人 / 无人”；
+- 实时串口自动识别 **ICLH 52B** 与 **裸 MCU 40B** 两种格式；
 - 有人立即开灯，无人延时关灯；人回来可取消关灯；
 - WiZ 灯泡 **pywizlight UDP 直连**，不经过云 / Home Assistant；
 - 本地 Web 仪表盘 + 设置页：灯泡 IP、自动控灯、关灯延时、串口、状态；
@@ -31,7 +32,7 @@ wavesense-demo/
 ├─ config/config.yaml         # 判定阈值、WiZ、MQTT 配置
 ├─ deploy/                    # 可选：Mosquitto / Home Assistant 旧路线
 ├─ docs/                      # WiZ 模块说明、回放 0 帧修复记录
-├─ tests/                     # unittest（26 项）
+├─ tests/                     # unittest（29 项）
 ├─ tools/                     # 标定 / 诊断 / 回归脚本
 ├─ requirements.txt
 ├─ CHANGELOG.md
@@ -60,6 +61,10 @@ python -m src.main --source simulated --web
 ```powershell
 python -m src.main --source serial --port COM5 --baud 921600 --web
 ```
+
+默认 `config/config.yaml` 已按本机桌面前位置做过一趟 Demo 标定
+（`active_threshold: 3.5e8`、`far_gate_ratio: 0.02`）。换房间/挪动雷达后，
+请在网页点“学习空房基线”，并按实测重新调整这些阈值。
 
 也可以在 Windows 下双击 `启动网页.bat`（仓库中保留同名启动脚本，工作目录为项目根目录）。
 
@@ -91,12 +96,13 @@ python -m src.main --source serial --port COM5 --baud 921600 --web
 python -B -m unittest discover -s tests -v
 ```
 
-当前 **26 项**全部通过，覆盖：
+当前 **29 项**全部通过，覆盖：
 
 - 判定器 / 基线；
 - WiZ IP 校验、离线降级、开关与亮度；
 - presence → 开灯 / 延时关灯 / 取消 / 重试；
-- 回放解析器分包与大数据性能。
+- ICLH 回放解析、分包与大数据性能；
+- 裸 MCU 40B 实时串口解析、配对与 range/motion 分区。
 
 ## 数据与隐私
 
@@ -119,6 +125,7 @@ python -B -m unittest discover -s tests -v
 
 ## 版本
 
+- **V1.1**（2026-12-03）：实时串口支持裸 MCU 40B 帧；修复实时模式 0 帧；29 项测试。
 - **V1**（2026-12-03）：首个 Demo 版本，包含雷达判定、WiZ 直连灯控、Web 设置页、回放解析性能修复。
 
 GitHub: <https://github.com/Chencu-vinegar/wavesense-demo>
