@@ -112,7 +112,11 @@
     const isLive = s.mode === "live";
     $("liveDot").className = "live-dot " + (isLive ? "on" : s.mode === "replay" ? "warn" : "");
     $("liveText").textContent = isLive ? "实时监测中" : s.mode === "replay" ? "回放中" : "未启动";
-    $("liveMotion").textContent = hasData ? `动作 ${latest.motion_label || "—"}` : "动作 —";
+    const motion = $("liveMotion");
+    if (motion) {
+      motion.className = "action-level lv" + Number(latest.motion_level || 0);
+      $("liveMotionLabel").textContent = hasData ? (latest.motion_label || "—") : "—";
+    }
     $("liveFps").textContent = isLive ? `${Math.round(lastFps)} fps` : "— fps";
 
     const startBtn = $("startBtn");

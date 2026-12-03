@@ -353,3 +353,38 @@ body[data-page="dashboard"] .home-hero .card { padding: 26px; }
 .live-dot.warn { background: var(--amber); box-shadow: 0 0 0 4px rgba(217,119,6,.12); }
 .live-chip { color: #5b6472; background: #f6f3ec; border: 1px solid var(--line); border-radius: 999px; padding: 3px 8px; font-size: 10.5px; white-space: nowrap; }
 @keyframes livePulse { 0%,100% { box-shadow: 0 0 0 3px rgba(22,163,74,.13); } 50% { box-shadow: 0 0 0 6px rgba(22,163,74,.04); } }
+
+
+/* ---------- prominent action level ---------- */
+.action-level {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 7px 14px 8px;
+  border-radius: 12px;
+  background: #f2f4f7;
+  border: 1px solid #dfe3e8;
+  color: #475569;
+  transition: .25s ease;
+}
+.action-level span {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  opacity: .65;
+}
+.action-level strong {
+  font-size: 30px;
+  line-height: 1;
+  font-weight: 820;
+  letter-spacing: -0.02em;
+}
+.action-level.lv1 { background: #fff7e8; border-color: #f1d9a9; color: #92400e; }
+.action-level.lv2 { background: #fff0e6; border-color: #f3c4a4; color: #9a3412; }
+.action-level.lv0 { background: #f2f4f7; border-color: #dfe3e8; color: #475569; }
+@media (max-width: 560px) {
+  .action-level strong { font-size: 22px; }
+}
