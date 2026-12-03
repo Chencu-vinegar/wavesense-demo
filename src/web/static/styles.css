@@ -296,3 +296,44 @@ body[data-page="dashboard"] .events { min-height: 0; }
 @media (prefers-reduced-motion: reduce) {
   .on-halo, .rays, .spark, .presence-card[data-state="present"] .orb .ring { animation: none; }
 }
+
+
+/* ---------- home: only presence + light ---------- */
+.home-hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 14px;
+  min-height: calc(100vh - 150px);
+  align-items: stretch;
+}
+.home-hero .card { display: flex; flex-direction: column; }
+.home-hero .presence-main,
+.home-hero .light-main { flex: 1; align-items: center; justify-content: center; }
+.home-hero .presence-value { font-size: clamp(64px, 8vw, 92px); }
+.home-hero .presence-sub { font-size: 14px; max-width: 300px; }
+.home-hero .light-value { font-size: 38px; }
+.home-hero .lamp { width: 124px; height: 142px; }
+.home-hero .lamp svg { width: 112px; height: 128px; }
+.home-hero .light-actions { justify-content: center; }
+.home-hero .status-line { text-align: center; }
+.home-hero .card-head { margin-bottom: 0; }
+
+body[data-page="dashboard"] .home-hero {
+  min-height: calc(100vh - 126px);
+  margin-top: 6px;
+}
+body[data-page="dashboard"] .home-hero .presence-main,
+body[data-page="dashboard"] .home-hero .light-main { padding: 12px 0; }
+
+@media (max-width: 900px) {
+  .home-hero { grid-template-columns: 1fr; min-height: auto; }
+  .home-hero .card { min-height: 300px; }
+}
+
+body[data-page="dashboard"] .home-hero .presence-value { font-size: clamp(64px, 8vw, 92px); }
+body[data-page="dashboard"] .home-hero .light-value { font-size: 38px; }
+body[data-page="dashboard"] .home-hero .lamp { width: 124px; height: 142px; }
+body[data-page="dashboard"] .home-hero .lamp svg { width: 112px; height: 128px; }
+body[data-page="dashboard"] .home-hero .lamp .glow { width: 144px; height: 144px; }
+body[data-page="dashboard"] .home-hero .card { padding: 26px; }

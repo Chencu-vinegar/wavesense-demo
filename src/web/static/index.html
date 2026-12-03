@@ -19,173 +19,104 @@
       </div>
       <nav class="nav">
         <a href="/" class="active">主页</a>
+        <a href="/data">数据</a>
         <a href="/settings">设置</a>
       </nav>
       <div class="meta"><span id="dot" class="dot"></span><span id="runInfo">连接中…</span></div>
     </header>
 
-    <div class="page-head">
-      <div>
-        <h1 id="pageTitle">正在读取房间状态</h1>
-        <p class="lede" id="pageLede">主页只展示当前状态；串口、灯泡 IP、判定参数和文件回放都放在“设置”里。</p>
-      </div>
-      <a class="btn" href="/settings">打开设置</a>
-    </div>
+    <main class="home-hero">
+      <article class="card presence-card" id="presenceCard" data-state="unknown">
+        <div class="card-head">
+          <span class="label">房间状态</span>
+          <span class="badge" id="modeBadge">等待数据</span>
+        </div>
+        <div class="presence-main">
+          <div class="orb" aria-hidden="true">
+            <div class="ring"></div>
+            <div class="ring r2"></div>
+            <div class="core"></div>
+          </div>
+          <div>
+            <div class="presence-value" id="presenceState">—</div>
+            <div class="presence-sub" id="presenceSub">正在等待第一帧雷达数据…</div>
+          </div>
+        </div>
+      </article>
 
-    <main>
-      <section class="hero">
-        <article class="card presence-card" id="presenceCard" data-state="unknown">
-          <div class="card-head">
-            <span class="label">实时状态</span>
-            <span class="badge" id="modeBadge">等待数据</span>
-          </div>
-          <div class="presence-main">
-            <div class="orb" aria-hidden="true">
-              <div class="ring"></div>
-              <div class="ring r2"></div>
-              <div class="core"></div>
-            </div>
-            <div>
-              <div class="presence-value" id="presenceState">—</div>
-              <div class="presence-sub" id="presenceSub">正在等待第一帧雷达数据…</div>
-            </div>
-          </div>
-          <div class="presence-foot">
-            <span class="pill lv0" id="levelPill">—</span>
-            <span class="badge" id="lastChange">最后变化 —</span>
-            <span class="badge" id="frameBadge">0 帧</span>
-          </div>
-        </article>
+      <article class="card light-card" id="lightCard" data-state="off">
+        <div class="card-head">
+          <span class="label">WiZ 灯泡</span>
+          <span class="badge" id="lightBadge">未配置</span>
+        </div>
+        <div class="light-main">
+          <div class="lamp" aria-hidden="true">
+            <div class="glow"></div>
+            <svg class="bulb-art" viewBox="0 0 140 150">
+              <defs>
+                <radialGradient id="bulbOnFill" cx="42%" cy="32%" r="72%">
+                  <stop offset="0" stop-color="#fffbe8"/>
+                  <stop offset=".5" stop-color="#ffe29a"/>
+                  <stop offset="1" stop-color="#ffc247"/>
+                </radialGradient>
+                <radialGradient id="bulbOnHalo">
+                  <stop offset="0" stop-color="#ffd66b" stop-opacity=".62"/>
+                  <stop offset=".62" stop-color="#ffc247" stop-opacity=".16"/>
+                  <stop offset="1" stop-color="#ffc247" stop-opacity="0"/>
+                </radialGradient>
+                <filter id="bulbGlow" x="-60%" y="-60%" width="220%" height="220%">
+                  <feGaussianBlur stdDeviation="3.2" result="blur"/>
+                  <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+              </defs>
 
-        <article class="card light-card" id="lightCard" data-state="off">
-          <div class="card-head">
-            <span class="label">WiZ 灯泡</span>
-            <span class="badge" id="lightBadge">未配置</span>
-          </div>
-          <div class="light-main">
-            <div class="lamp" aria-hidden="true">
-              <div class="glow"></div>
-              <svg class="bulb-art" viewBox="0 0 140 150">
-                <defs>
-                  <radialGradient id="bulbOnFill" cx="42%" cy="32%" r="72%">
-                    <stop offset="0" stop-color="#fffbe8"/>
-                    <stop offset=".5" stop-color="#ffe29a"/>
-                    <stop offset="1" stop-color="#ffc247"/>
-                  </radialGradient>
-                  <radialGradient id="bulbOnHalo">
-                    <stop offset="0" stop-color="#ffd66b" stop-opacity=".62"/>
-                    <stop offset=".62" stop-color="#ffc247" stop-opacity=".16"/>
-                    <stop offset="1" stop-color="#ffc247" stop-opacity="0"/>
-                  </radialGradient>
-                  <filter id="bulbGlow" x="-60%" y="-60%" width="220%" height="220%">
-                    <feGaussianBlur stdDeviation="3.2" result="blur"/>
-                    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-                  </filter>
-                </defs>
+              <g class="state-off">
+                <path class="off-glass" d="M70 14c-23 0-40 17-40 39 0 14 7 23 15 31 5 5 7 10 7 16h36c0-6 2-11 7-16 8-8 15-17 15-31 0-22-17-39-40-39Z"/>
+                <path class="off-shine" d="M48 39c4-11 14-18 26-18 6 0 12 2 16 5-6-2-12-2-18 0-11 3-19 11-22 22-1-3-2-6-2-9Z"/>
+                <path class="off-filament" d="M52 71c0-10 8-18 18-18s18 8 18 18M60 53v18M80 53v18M60 88h20"/>
+                <rect class="off-base" x="52" y="100" width="36" height="10" rx="4"/>
+                <rect class="off-base" x="54" y="112" width="32" height="8" rx="3"/>
+                <rect class="off-base" x="58" y="122" width="24" height="8" rx="3"/>
+              </g>
 
-                <!-- 关灯：冷灰、无光晕、灯丝暗 -->
-                <g class="state-off">
-                  <path class="off-glass" d="M70 14c-23 0-40 17-40 39 0 14 7 23 15 31 5 5 7 10 7 16h36c0-6 2-11 7-16 8-8 15-17 15-31 0-22-17-39-40-39Z"/>
-                  <path class="off-shine" d="M48 39c4-11 14-18 26-18 6 0 12 2 16 5-6-2-12-2-18 0-11 3-19 11-22 22-1-3-2-6-2-9Z"/>
-                  <path class="off-filament" d="M52 71c0-10 8-18 18-18s18 8 18 18M60 53v18M80 53v18M60 88h20"/>
-                  <rect class="off-base" x="52" y="100" width="36" height="10" rx="4"/>
-                  <rect class="off-base" x="54" y="112" width="32" height="8" rx="3"/>
-                  <rect class="off-base" x="58" y="122" width="24" height="8" rx="3"/>
+              <g class="state-on">
+                <circle class="on-halo" cx="70" cy="70" r="62" fill="url(#bulbOnHalo)"/>
+                <g class="rays" stroke="#fbbf24" stroke-width="2.6" stroke-linecap="round">
+                  <path d="M70 8v10"/><path d="M70 132v10"/>
+                  <path d="M8 70h10"/><path d="M122 70h10"/>
+                  <path d="M22 25l7 7"/><path d="M111 25l7 7"/>
+                  <path d="M22 115l7-7"/><path d="M111 115l7-7"/>
                 </g>
-
-                <!-- 开灯：暖黄发光、光线、亮灯丝 -->
-                <g class="state-on">
-                  <circle class="on-halo" cx="70" cy="70" r="62" fill="url(#bulbOnHalo)"/>
-                  <g class="rays" stroke="#fbbf24" stroke-width="2.6" stroke-linecap="round">
-                    <path d="M70 8v10"/><path d="M70 132v10"/>
-                    <path d="M8 70h10"/><path d="M122 70h10"/>
-                    <path d="M22 25l7 7"/><path d="M111 25l7 7"/>
-                    <path d="M22 115l7-7"/><path d="M111 115l7-7"/>
-                  </g>
-                  <path class="on-glass" d="M70 14c-23 0-40 17-40 39 0 14 7 23 15 31 5 5 7 10 7 16h36c0-6 2-11 7-16 8-8 15-17 15-31 0-22-17-39-40-39Z" filter="url(#bulbGlow)"/>
-                  <path class="on-shine" d="M48 39c4-11 14-18 26-18 6 0 12 2 16 5-6-2-12-2-18 0-11 3-19 11-22 22-1-3-2-6-2-9Z"/>
-                  <path class="on-filament" d="M52 71c0-10 8-18 18-18s18 8 18 18M60 53v18M80 53v18M60 88h20"/>
-                  <rect class="on-base" x="52" y="100" width="36" height="10" rx="4"/>
-                  <rect class="on-base" x="54" y="112" width="32" height="8" rx="3"/>
-                  <rect class="on-base" x="58" y="122" width="24" height="8" rx="3"/>
-                  <circle class="spark" cx="32" cy="42" r="2.2"/>
-                  <circle class="spark" cx="107" cy="34" r="1.7"/>
-                  <circle class="spark" cx="114" cy="94" r="2"/>
-                </g>
-              </svg>
-              <span class="lamp-tag" id="lampTag">OFF</span>
-            </div>
-            <div>
-              <div class="light-value" id="lightState">—</div>
-              <div class="light-ip" id="lightIp">—</div>
-            </div>
+                <path class="on-glass" d="M70 14c-23 0-40 17-40 39 0 14 7 23 15 31 5 5 7 10 7 16h36c0-6 2-11 7-16 8-8 15-17 15-31 0-22-17-39-40-39Z" filter="url(#bulbGlow)"/>
+                <path class="on-shine" d="M48 39c4-11 14-18 26-18 6 0 12 2 16 5-6-2-12-2-18 0-11 3-19 11-22 22-1-3-2-6-2-9Z"/>
+                <path class="on-filament" d="M52 71c0-10 8-18 18-18s18 8 18 18M60 53v18M80 53v18M60 88h20"/>
+                <rect class="on-base" x="52" y="100" width="36" height="10" rx="4"/>
+                <rect class="on-base" x="54" y="112" width="32" height="8" rx="3"/>
+                <rect class="on-base" x="58" y="122" width="24" height="8" rx="3"/>
+                <circle class="spark" cx="32" cy="42" r="2.2"/>
+                <circle class="spark" cx="107" cy="34" r="1.7"/>
+                <circle class="spark" cx="114" cy="94" r="2"/>
+              </g>
+            </svg>
+            <span class="lamp-tag" id="lampTag">OFF</span>
           </div>
-          <div class="light-actions">
-            <button class="btn primary" type="button" id="lightOn">开灯</button>
-            <button class="btn" type="button" id="lightOff">关灯</button>
-            <label class="switch">
-              <input type="checkbox" id="autoToggle">
-              <span class="track"></span>
-              <span>自动</span>
-            </label>
+          <div>
+            <div class="light-value" id="lightState">—</div>
           </div>
-          <div class="status-line" id="lightStatus">读取灯控状态…</div>
-        </article>
-      </section>
-
-      <section class="metrics">
-        <div class="metric">
-          <div class="k">距离门</div>
-          <div class="v" id="metricRange">—</div>
-          <div class="s" id="metricLift">相对基线 —</div>
         </div>
-        <div class="metric">
-          <div class="k">动作区</div>
-          <div class="v" id="metricMotion">—</div>
-          <div class="s">当前动作强度</div>
+        <div class="light-actions">
+          <button class="btn primary" type="button" id="lightOn">开灯</button>
+          <button class="btn" type="button" id="lightOff">关灯</button>
+          <label class="switch">
+            <input type="checkbox" id="autoToggle">
+            <span class="track"></span>
+            <span>自动</span>
+          </label>
         </div>
-        <div class="metric">
-          <div class="k">远门比例</div>
-          <div class="v" id="metricFar">—</div>
-          <div class="s">判断近门电器干扰</div>
-        </div>
-        <div class="metric">
-          <div class="k">离开计时</div>
-          <div class="v" id="metricGap">—</div>
-          <div class="s">连续无活动帧数</div>
-        </div>
-      </section>
-
-      <section class="dashboard-grid">
-        <article class="card chart-card">
-          <div class="card-head">
-            <h2>能量曲线</h2>
-            <span class="chart-hint" id="chartHint">最近 5 秒</span>
-          </div>
-          <canvas id="chart"></canvas>
-          <div class="legend">
-            <span><i style="background:#2563eb"></i>距离门</span>
-            <span><i style="background:#ea580c"></i>动作区</span>
-            <span><i style="background:rgba(22,163,74,.18)"></i>有人区间</span>
-          </div>
-        </article>
-
-        <article class="card">
-          <div class="card-head">
-            <h2>最近事件</h2>
-            <a href="/settings" class="dim" style="font-size:11px">管理</a>
-          </div>
-          <ul class="events" id="events">
-            <li class="empty">暂无事件</li>
-          </ul>
-        </article>
-      </section>
+        <div class="status-line" id="lightStatus">读取灯控状态…</div>
+      </article>
     </main>
 
-    <footer class="footer">
-      <span>本地运行 · 雷达数据不出局域网</span>
-      <span id="serverTime">—</span>
-    </footer>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>

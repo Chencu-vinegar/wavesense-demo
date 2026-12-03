@@ -89,6 +89,8 @@ class WebServer:
                     self._serve_page("index.html")
                 elif path in ("/settings", "/settings.html"):
                     self._serve_page("settings.html")
+                elif path in ("/data", "/data.html"):
+                    self._serve_page("data.html")
                 elif path.startswith("/static/"):
                     self._serve_static(path[len("/static/"):])
                 elif path == "/favicon.ico":

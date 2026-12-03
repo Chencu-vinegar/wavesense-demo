@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WaveSense · 实时参数</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body data-page="data">
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">W</div>
+        <div>
+          <div class="brand-name">WaveSense</div>
+          <div class="brand-sub">mmWave presence · WiZ</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="/">主页</a>
+        <a href="/data" class="active">数据</a>
+        <a href="/settings">设置</a>
+      </nav>
+      <div class="meta"><span id="dot" class="dot"></span><span id="runInfo">连接中…</span></div>
+    </header>
+
+    <div class="page-head">
+      <div>
+        <h1>实时参数</h1>
+        <p class="lede">距离门、动作区、远门比例和离开计时；主页只保留有人/无人和灯状态。</p>
+      </div>
+      <a class="btn" href="/">返回主页</a>
+    </div>
+
+    <main>
+      <section class="metrics">
+        <div class="metric">
+          <div class="k">距离门</div>
+          <div class="v" id="metricRange">—</div>
+          <div class="s" id="metricLift">相对基线 —</div>
+        </div>
+        <div class="metric">
+          <div class="k">动作区</div>
+          <div class="v" id="metricMotion">—</div>
+          <div class="s">当前动作强度</div>
+        </div>
+        <div class="metric">
+          <div class="k">远门比例</div>
+          <div class="v" id="metricFar">—</div>
+          <div class="s">判断近门电器干扰</div>
+        </div>
+        <div class="metric">
+          <div class="k">离开计时</div>
+          <div class="v" id="metricGap">—</div>
+          <div class="s" id="metricGapSub">连续无活动帧数</div>
+        </div>
+      </section>
+
+      <section class="dashboard-grid">
+        <article class="card chart-card">
+          <div class="card-head">
+            <h2>能量曲线</h2>
+            <span class="chart-hint" id="chartHint">最近 5 秒</span>
+          </div>
+          <canvas id="chart"></canvas>
+          <div class="legend">
+            <span><i style="background:#2563eb"></i>距离门</span>
+            <span><i style="background:#ea580c"></i>动作区</span>
+            <span><i style="background:rgba(22,163,74,.18)"></i>有人区间</span>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>最近事件</h2>
+            <span class="chart-hint">进入 / 离开</span>
+          </div>
+          <ul class="events" id="events">
+            <li class="empty">暂无进出事件。</li>
+          </ul>
+        </article>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>本地运行 · 雷达数据不出局域网</span>
+      <span id="serverTime">—</span>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

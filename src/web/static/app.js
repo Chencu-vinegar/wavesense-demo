@@ -8,8 +8,6 @@
   const apiUrl = (path) => API_BASE + path;
 
   let toastTimer = null;
-  let lastPresence = null;
-  let lastPresenceAt = 0;
   let lastEventCount = -1;
 
   // ---------- common ----------
@@ -55,14 +53,7 @@
     return n.toFixed(0);
   }
 
-  function fmtSec(v) {
-    if (v === null || v === undefined) return "—";
-    const n = Number(v);
-    if (n < 1) return "刚刚";
-    if (n < 60) return Math.round(n) + " 秒前";
-    if (n < 3600) return Math.round(n / 60) + " 分钟前";
-    return Math.round(n / 3600) + " 小时前";
-  }
+
 
   function modeText(s) {
     if (s.mode === "live") return "实时";
@@ -93,36 +84,20 @@
   function renderDashboard(s) {
     const latest = s.latest || {};
     const light = s.light || {};
-    const det = s.detector || {};
     const hasData = !!s.latest;
     const present = !!latest.presence;
 
-    if (hasData && present !== lastPresence) {
-      lastPresence = present;
-      lastPresenceAt = Date.now();
-    }
-
     $("modeBadge").textContent = sourceText(s);
     $("modeBadge").className = "badge " + (s.mode === "live" ? "ok" : "warn");
-    $("runInfo").textContent = `运行 ${Math.round(s.uptime || 0)}s · ${s.frame_count || 0} 帧`;
+    $("runInfo").textContent = sourceText(s);
     $("dot").className = "dot " + (s.mode === "live" ? "live" : "warn");
 
     const card = $("presenceCard");
     card.dataset.state = hasData ? (present ? "present" : "empty") : "unknown";
     $("presenceState").textContent = hasData ? (present ? "有人" : "无人") : "—";
-    $("pageTitle").textContent = hasData ? (present ? "房间有人" : "房间无人") : "正在读取房间状态";
     $("presenceSub").textContent = hasData
       ? (present ? "雷达判定当前有人，自动控制会开灯。" : "雷达判定当前无人，按延时关灯。")
       : "等待雷达或文件回放数据。";
-    $("frameBadge").textContent = `${s.frame_count || 0} 帧`;
-
-    const level = Number(latest.motion_level || 0);
-    const pill = $("levelPill");
-    pill.textContent = latest.motion_label || "—";
-    pill.className = "pill lv" + level;
-    $("lastChange").textContent = lastPresenceAt
-      ? `最后变化 ${fmtSec((Date.now() - lastPresenceAt) / 1000)}`
-      : "最后变化 —";
 
     const inferredOn = light.on === true ? true
       : light.on === false ? false
@@ -140,13 +115,6 @@
     $("lightState").textContent = inferredOn === true ? "已开灯" : inferredOn === false ? "已关灯" : light.configured ? "已连接" : "状态未知";
     $("lightBadge").textContent = !light.configured ? "未配置" : light.reachable === false ? "离线" : "在线";
     $("lightBadge").className = "badge " + (!light.configured ? "warn" : light.reachable === false ? "bad" : "ok");
-    const brightnessPct = light.brightness !== null && light.brightness !== undefined
-      ? Math.round(light.brightness * 100 / 255) : null;
-    const colorText = light.color_mode === "rgb"
-      ? "彩色" : (light.colortemp ? `${light.colortemp}K` : "");
-    $("lightIp").textContent = light.configured
-      ? `${light.ip || ""}:${light.port || 38899}${brightnessPct !== null ? ` · ${brightnessPct}%` : ""}${colorText ? ` · ${colorText}` : ""}`
-      : "尚未配置灯泡 IP";
 
     let lightText = "";
     if (light.last_error) lightText = light.last_error;
@@ -157,6 +125,14 @@
 
     const auto = $("autoToggle");
     if (auto && document.activeElement !== auto) auto.checked = !!s.auto_enabled;
+  }
+
+  function renderData(s) {
+    const latest = s.latest || {};
+    const det = s.detector || {};
+
+    $("runInfo").textContent = `${sourceText(s)} · ${s.frame_count || 0} 帧`;
+    $("dot").className = "dot " + (s.mode === "live" ? "live" : "warn");
 
     $("metricRange").textContent = fmtEnergy(latest.short_range_energy);
     $("metricLift").textContent = latest.baseline_ready
@@ -169,7 +145,7 @@
     $("metricGap").textContent = latest.frames_since_active !== undefined
       ? `${latest.frames_since_active}`
       : "—";
-    $("metricGap").nextElementSibling.textContent = det.leave_gap_frames
+    $("metricGapSub").textContent = det.leave_gap_frames
       ? `离开阈值 ${det.leave_gap_frames} 帧`
       : "连续无活动帧数";
 
@@ -269,7 +245,7 @@
       }
       list.replaceChildren(frag);
     } catch (e) {
-      // 主页轮询会显示连接状态，这里静默即可
+      // 数据页轮询会显示连接状态，这里静默即可
     }
   }
 
@@ -283,6 +259,17 @@
       $("runInfo").textContent = "服务未连接";
       $("modeBadge").textContent = "离线";
       $("modeBadge").className = "badge bad";
+    }
+  }
+
+  async function pollData() {
+    try {
+      const s = await request("/api/state", { headers: {} }, 6000);
+      $("dot").className = "dot live";
+      renderData(s);
+    } catch (e) {
+      $("dot").className = "dot bad";
+      $("runInfo").textContent = "服务未连接";
     }
   }
 
@@ -608,6 +595,9 @@
       loadPorts();
       pollSettings();
       setInterval(pollSettings, 2000);
+    } else if (page === "data") {
+      pollData();
+      setInterval(pollData, 500);
     } else {
       bindDashboard();
       pollDashboard();
